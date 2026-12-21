@@ -17,8 +17,8 @@ them.
 
 | # | Milestone | Status |
 |---|---|---|
-| 1 | Repo foundation | In progress |
-| 2 | Cube model and moves | Not started |
+| 1 | Repo foundation | Done |
+| 2 | Cube model and moves | In progress |
 | 3 | Scramble, notation, validation | Not started |
 | 4 | 2x2 BFS distance table | Not started |
 | 5 | 2x2 optimal solver | Not started |
