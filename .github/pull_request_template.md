@@ -23,7 +23,7 @@
 
 ## Teach-back
 
-<!-- Aadhi's explanation of the milestone concept, plus a link to the devlog entry. -->
+<!-- Aadhi's own explanation of the milestone concept, written before merge. -->
 
 ---
 
