@@ -17,8 +17,8 @@ Two levels of splitting, deliberately owned by different people:
    the builder agent proposes a checklist of small tasks, the files it will
    touch, and a commit plan, before writing any code. Aadhi approves or edits
    that checklist. Then the agent implements it commit by commit and stops at
-   the PR. The challenger agent reviews adversarially; Aadhi judges, writes
-   the devlog entry, teaches back the concept, and merges.
+   the PR. The challenger agent reviews adversarially; Aadhi judges, teaches
+   back the concept in the PR, and merges.
 
 Nothing starts until the previous milestone is merged. No branch lives longer
 than a few days. If a PR is heading past roughly 600 changed lines (excluding
@@ -35,8 +35,7 @@ turn-by-turn/
 │   ├── architecture.md        # solver / trace / visualizer boundaries
 │   ├── trace-format.md        # the Python-to-TypeScript contract
 │   ├── benchmarks.md          # method, commands, and measured results
-│   ├── decisions/             # one short ADR per real decision
-│   └── devlog/                # one entry per milestone, written by Aadhi
+│   └── decisions/             # one short ADR per real decision
 ├── solver/                    # Python: the single source of truth
 │   ├── pyproject.toml
 │   ├── src/turn_by_turn/
@@ -87,7 +86,7 @@ command, and checksum in `docs/benchmarks.md`, so anyone can reproduce them.
   IDA* beats the blind baseline, `v1.0` when the demo ships.
 - Attribution stays honest: PR descriptions note the work was agent-built
   under Aadhi's spec and supervision, and the README says the same. The
-  devlog is Aadhi's own writing.
+  teach-back in each PR is Aadhi's own writing.
 
 ### PR template (every milestone)
 
@@ -96,7 +95,7 @@ command, and checksum in `docs/benchmarks.md`, so anyone can reproduce them.
 - How it was verified: exact commands and results, not "tests pass."
 - Screenshot or short recording for anything visual.
 - Claims check: does this change any number or claim in the README/spec?
-- Teach-back: Aadhi's explanation of the milestone concept, plus devlog link.
+- Teach-back: Aadhi's explanation of the milestone concept.
 
 ### Quality gates (CI on every PR)
 
@@ -107,9 +106,10 @@ command, and checksum in `docs/benchmarks.md`, so anyone can reproduce them.
 
 ## Milestone splits
 
-Each milestone: one branch, one PR, 2–5 atomic commits, one devlog entry,
-one teach-back. Commit lists below are the expected shape; the builder agent
-proposes the exact microtasks inside the milestone for Aadhi's approval.
+Each milestone: one branch, one PR, 2–5 atomic commits, and
+one teach-back in the PR. (The devlog was dropped after M1, see ADR 0001.)
+Commit lists below are the expected shape; the builder agent proposes the
+exact microtasks inside the milestone for Aadhi's approval.
 
 ### Phase 0 — Foundation
 
@@ -200,8 +200,8 @@ Teach-back: how a solution path in the graph becomes directions.
 
 **M13. Release** — `docs/m13-release` — tag `v1.0`
 Commits: final README (demo link, results, honest limits, how to run);
-deploy configuration; final preset traces; devlog wrap-up and LinkedIn post
-draft from the devlog.
+deploy configuration; final preset traces; LinkedIn post draft from the
+PR teach-backs.
 Done when: a stranger can open the demo, read the README, and reproduce the
 benchmarks. Video recorded from the deployed demo.
 
@@ -214,4 +214,4 @@ benchmarks. Video recorded from the deployed demo.
   implements it. No decision lives only in chat history.
 - Public Python functions get docstrings; algorithm code comments explain
   invariants and why, not what the next line does.
-- The devlog entry is part of the milestone PR, written by Aadhi before merge.
+- The teach-back is part of the milestone PR, written by Aadhi before merge.

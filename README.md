@@ -17,8 +17,8 @@ them.
 
 | # | Milestone | Status |
 |---|---|---|
-| 1 | Repo foundation | In progress |
-| 2 | Cube model and moves | Not started |
+| 1 | Repo foundation | Done |
+| 2 | Cube model and moves | In progress |
 | 3 | Scramble, notation, validation | Not started |
 | 4 | 2x2 BFS distance table | Not started |
 | 5 | 2x2 optimal solver | Not started |
@@ -39,7 +39,7 @@ them.
 - `shared/`: the trace schema and golden fixtures both sides test against.
 - `data/`: small committed benchmark results and preset demo traces.
 - `agent-kit/`: the spec, workplan, and handoff that agents build against.
-- `docs/`: decisions (ADRs) and devlog.
+- `docs/`: architecture notes and decisions (ADRs).
 
 ## Run it
 
@@ -52,5 +52,5 @@ cd web && npm ci && npm run dev
 
 The code is written by AI coding agents working under a spec, milestone
 contracts, and review by Aadhi, who owns the design, decisions, and claims,
-and writes the devlog himself. See `AGENTS.md` and the
+and writes each milestone's teach-back himself. See `AGENTS.md` and the
 `agent-kit/` folder (spec, workplan, handoff).
