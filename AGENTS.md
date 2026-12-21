@@ -7,7 +7,7 @@ than one approved milestone, in a single session.
 
 ## Roles
 
-- **Aadhi** owns the spec, decisions, claims, devlog, and merges.
+- **Aadhi** owns the spec, decisions, claims, teach-backs, and merges.
 - **Builder agent** implements one approved milestone, then stops.
 - **Challenger agent** reviews the PR adversarially and reports findings with
   file references. It does not fix anything.
@@ -46,7 +46,7 @@ than one approved milestone, in a single session.
   draws them.
 - Change representation, notation, metric (HTM), trace schema, or claims
   without an ADR in `docs/decisions/` that Aadhi approved.
-- Write the devlog. It is Aadhi's.
+- Write the teach-back section of a PR. It is Aadhi's.
 
 If the spec seems wrong, stop and flag it. Do not silently change it.
 

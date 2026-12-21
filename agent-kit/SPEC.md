@@ -25,7 +25,8 @@ solved node.
 3. A LinkedIn post explaining the algorithm process in plain language.
 4. A public repo with a README containing the benchmark chart, the honest
    optimality limits, and how to run everything.
-5. A devlog (one short entry per milestone, written by Aadhi) that feeds the post.
+5. ~~A devlog~~ (dropped after M1, see ADR 0001). The teach-back in each
+   milestone PR feeds the post instead.
 
 ## 3. Demo storyboard (design backwards from the video)
 
@@ -165,7 +166,7 @@ commits, roughly 3–4 sessions per week alongside DSA, OpScribe, Cloud Closet,
 and Adobe finals. No milestone starts until the previous one is merged and
 teach-back is done.
 
-1. Repo, spec, agent rules, decision log, devlog skeleton.
+1. Repo, spec, agent rules, decision log.
 2. Cube model and moves, with invariant tests.
 3. Scramble, validator, solution replay checker.
 4. 2x2 BFS distance table; verify total states and God's number 11.
@@ -179,7 +180,7 @@ teach-back is done.
 10. Trace format and graph-world visualizer skeleton (static slice, real data).
 11. Search animation: branching, pruning, counters.
 12. Solution playback: traveling camera, synchronized face turns, path gradient.
-13. Polish, deploy, record video, README, LinkedIn post from the devlog.
+13. Polish, deploy, record video, README, LinkedIn post from the PR teach-backs.
 
 Each milestone gets a short contract before work starts: goal, concept Aadhi
 will learn, in scope, out of scope, acceptance tests, teach-back question.
@@ -205,13 +206,13 @@ Aadhi before any code is written.
 
 ## 10. How the agents work (anti-one-shot rules)
 
-- Aadhi owns the spec, the decisions, the claims, and the devlog. Agents own
+- Aadhi owns the spec, the decisions, and the claims. Agents own
   implementation inside an approved milestone contract.
 - Builder agent implements one milestone, then stops. Challenger agent tries
   to break it: invalid states, parity errors, optimality counterexamples,
   benchmark tricks. Aadhi judges and merges.
 - Nothing merges until Aadhi can teach back the milestone's concept in his own
-  words and has written the devlog entry. Tests passing is not sufficient.
+  words in the PR. Tests passing is not sufficient.
 - Agents may not: work ahead to the next milestone, add features, use a
   solver library, fake visual data, hard-code solutions (except disclosed
   preset demo scrambles), or change representation, notation, metric, or

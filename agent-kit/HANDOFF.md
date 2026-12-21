@@ -12,7 +12,7 @@ benchmarks and the finished demo. Waiting on them would just be stalling.
 The switch does not mean "tell an agent to build the project." It means
 starting Milestone 1, foundation only, under the contract below. One
 milestone per session. If Milestone 1 finishes early, stop, write the
-devlog, and end the session. That restraint is the anti-one-shot system
+teach-back, and end the session. That restraint is the anti-one-shot system
 working, not wasted time.
 
 ## Aadhi's setup steps (about 10 minutes)
@@ -62,7 +62,8 @@ workflow. No solver code.
 
 **Teach-back before merge:** explain, in your own words, how the
 milestone/branch/PR system prevents one-shotting, and what each top-level
-folder is for. Write devlog entry 001 from that explanation.
+folder is for. (Done as devlog entry 001; the devlog was dropped after M1,
+see ADR 0001.)
 
 ## Kickoff prompt for the coding agent (paste as-is)
 
@@ -111,11 +112,11 @@ the builder fixes, I judge.
 Muse stays your spec and learning coach; the coding agent is the builder.
 Come back at the gates, not for routine implementation:
 
-- After the Milestone 1 PR: review, teach-back, devlog.
+- After the Milestone 1 PR: review and teach-back.
 - Before Milestone 7: pattern-database decision from measured tradeoffs.
 - After Milestone 9: benchmark claims check before they enter the README.
 - At Milestone 12: visual review against the storyboard.
-- Milestone 13: LinkedIn post from the devlog.
+- Milestone 13: LinkedIn post from the PR teach-backs.
 
 ## Pacing reminder
 
