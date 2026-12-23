@@ -18,29 +18,10 @@ from turn_by_turn.cube import (
     U,
     apply,
 )
+from turn_by_turn.notation import invert
+from turn_by_turn.scramble import permutation_parity
 
 FACES = "URFDLB"
-
-
-def inverse_name(name: str) -> str:
-    face, suffix = name[0], name[1:]
-    return face + {"": "'", "'": "", "2": "2"}[suffix]
-
-
-def permutation_parity(perm: tuple[int, ...]) -> int:
-    """0 if ``perm`` is an even permutation, 1 if odd (counted by cycles)."""
-    seen = [False] * len(perm)
-    parity = 0
-    for start in range(len(perm)):
-        length = 0
-        i = start
-        while not seen[i]:
-            seen[i] = True
-            i = perm[i]
-            length += 1
-        if length:
-            parity ^= (length - 1) & 1
-    return parity
 
 
 def order(sequence: list[CubieState]) -> int:
@@ -129,7 +110,7 @@ def test_move_applied_four_times_is_identity(name: str) -> None:
 
 @pytest.mark.parametrize("name", MOVES)
 def test_move_then_inverse_is_identity(name: str) -> None:
-    assert apply(SOLVED, [MOVES[name], MOVES[inverse_name(name)]]) == SOLVED
+    assert apply(SOLVED, [MOVES[n] for n in [name, *invert([name])]]) == SOLVED
 
 
 @pytest.mark.parametrize("face", FACES)
@@ -175,5 +156,5 @@ def test_scramble_then_reverse_inverse_solves() -> None:
     rng = random.Random(7)
     names = [rng.choice(list(MOVES)) for _ in range(30)]
     state = apply(SOLVED, [MOVES[n] for n in names])
-    undo = [MOVES[inverse_name(n)] for n in reversed(names)]
+    undo = [MOVES[n] for n in invert(names)]
     assert apply(state, undo) == SOLVED
