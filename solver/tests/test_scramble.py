@@ -6,7 +6,7 @@ import pytest
 
 from turn_by_turn.cube import MOVES, SOLVED, CubieState, apply
 from turn_by_turn.notation import invert, parse
-from turn_by_turn.scramble import check_solution, validate
+from turn_by_turn.scramble import check_solution, random_scramble, validate
 
 
 def random_state(rng: random.Random) -> CubieState:
@@ -71,3 +71,34 @@ def test_check_solution_rejects_non_solution() -> None:
 def test_check_solution_on_solved_is_empty() -> None:
     assert check_solution(SOLVED, [], 0)
     assert not check_solution(SOLVED, ["U", "U'"], 0)
+
+
+def test_same_seed_gives_same_scramble() -> None:
+    assert random_scramble(25, random.Random(42)) == random_scramble(25, random.Random(42))
+    assert random_scramble(25, random.Random(42)) != random_scramble(25, random.Random(43))
+
+
+@pytest.mark.parametrize("length", [0, 1, 5, 20])
+def test_scramble_has_requested_length(length: int) -> None:
+    assert len(random_scramble(length, random.Random(length))) == length
+
+
+def test_scramble_plus_inverse_always_solves() -> None:
+    for seed in range(500):
+        names = random_scramble(20, random.Random(seed))
+        start = apply(SOLVED, [MOVES[n] for n in names])
+        validate(start)
+        assert check_solution(start, invert(names), 20)
+
+
+def test_scramble_has_no_redundant_neighbours() -> None:
+    opposite_pairs_seen = set()
+    for seed in range(200):
+        names = random_scramble(30, random.Random(seed))
+        for a, b in zip(names, names[1:], strict=False):
+            assert a[0] != b[0], names
+            assert (b[0], a[0]) not in {("U", "D"), ("R", "L"), ("F", "B")}, names
+            if a[0] + b[0] in {"UD", "RL", "FB"}:
+                opposite_pairs_seen.add(a[0] + b[0])
+    # The rule orders opposite faces; it must not ban them outright.
+    assert opposite_pairs_seen == {"UD", "RL", "FB"}

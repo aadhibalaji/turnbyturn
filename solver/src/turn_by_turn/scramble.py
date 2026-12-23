@@ -1,10 +1,11 @@
-"""State validation and solution replay checking.
+"""Random scrambles, state validation and solution replay checking.
 
 A tuple of numbers is not automatically a cube. A real cube can only reach
 states that obey three laws, and ``validate`` rejects anything that breaks
 them (see ``docs/architecture.md`` for why each law holds).
 """
 
+import random
 from collections.abc import Sequence
 
 from turn_by_turn.cube import MOVES, SOLVED, CubieState, apply
@@ -62,3 +63,30 @@ def check_solution(start: CubieState, moves: Sequence[str], claimed_length: int)
     if len(moves) != claimed_length or any(m not in MOVES for m in moves):
         return False
     return apply(start, [MOVES[m] for m in moves]) == SOLVED
+
+
+# Opposite faces commute (U D == D U), so a scramble only ever lists the
+# earlier face of each pair first. That also rules out U D U, which is U2 D.
+_FIRST_OF_PAIR = {"U": True, "D": False, "R": True, "L": False, "F": True, "B": False}
+_AXIS = {"U": "UD", "D": "UD", "R": "RL", "L": "RL", "F": "FB", "B": "FB"}
+
+
+def random_scramble(length: int, rng: random.Random) -> list[str]:
+    """Return ``length`` random move names with no redundant neighbours.
+
+    No face is turned twice in a row, and opposite faces appear in a fixed
+    order, so the sequence never collapses trivially. The result is still
+    only *at most* ``length`` moves from solved: its true distance can be
+    shorter and must be measured by a search, not assumed.
+
+    Pass a seeded ``random.Random`` for a reproducible scramble.
+    """
+    names: list[str] = []
+    while len(names) < length:
+        name = rng.choice(list(MOVES))
+        if names:
+            prev, face = names[-1][0], name[0]
+            if face == prev or (_AXIS[face] == _AXIS[prev] and _FIRST_OF_PAIR[face]):
+                continue
+        names.append(name)
+    return names
