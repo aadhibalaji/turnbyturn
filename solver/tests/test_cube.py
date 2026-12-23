@@ -19,24 +19,9 @@ from turn_by_turn.cube import (
     apply,
 )
 from turn_by_turn.notation import invert
+from turn_by_turn.scramble import permutation_parity
 
 FACES = "URFDLB"
-
-
-def permutation_parity(perm: tuple[int, ...]) -> int:
-    """0 if ``perm`` is an even permutation, 1 if odd (counted by cycles)."""
-    seen = [False] * len(perm)
-    parity = 0
-    for start in range(len(perm)):
-        length = 0
-        i = start
-        while not seen[i]:
-            seen[i] = True
-            i = perm[i]
-            length += 1
-        if length:
-            parity ^= (length - 1) & 1
-    return parity
 
 
 def order(sequence: list[CubieState]) -> int:
