@@ -5,7 +5,18 @@ import random
 import pytest
 
 from turn_by_turn.cube import MOVES, SOLVED, apply
-from turn_by_turn.search.two_by_two import MOVE_NAMES, NUM_STATES, decode, encode
+from turn_by_turn.search.two_by_two import (
+    MOVE_NAMES,
+    NUM_STATES,
+    build_distance_table,
+    decode,
+    encode,
+)
+
+
+@pytest.fixture(scope="module")
+def distances() -> bytearray:
+    return build_distance_table()
 
 
 def test_state_count_and_solved_number() -> None:
@@ -37,3 +48,10 @@ def test_encode_rejects_a_moved_dbl_corner(name: str) -> None:
 def test_decode_rejects_out_of_range(index: int) -> None:
     with pytest.raises(ValueError, match="state number"):
         decode(index)
+
+
+def test_every_state_is_reached_within_11_moves(distances: bytearray) -> None:
+    # An unreached state would still hold 255, so the maximum covers both claims.
+    assert len(distances) == 3_674_160
+    assert max(distances) == 11
+    assert distances.count(0) == 1
