@@ -2,24 +2,25 @@
 
 import hashlib
 import random
+from pathlib import Path
 
 import pytest
 
 from turn_by_turn.cube import MOVES, SOLVED, apply, multiply
+from turn_by_turn.scramble import check_solution_2x2, is_solved_2x2, random_scramble
+from turn_by_turn.search import two_by_two
 from turn_by_turn.search.two_by_two import (
     MOVE_NAMES,
     NUM_STATES,
     NUM_TWISTS,
-    build_distance_table,
+    ROTATIONS,
+    TABLE_SHA256,
     decode,
     encode,
+    load_distance_table,
     move_tables,
+    solve,
 )
-
-
-@pytest.fixture(scope="module")
-def distances() -> bytearray:
-    return build_distance_table()
 
 
 def test_state_count_and_solved_number() -> None:
@@ -87,6 +88,52 @@ def test_distances_are_locally_exact(distances: bytearray) -> None:
 
 def test_table_matches_the_recorded_checksum(distances: bytearray) -> None:
     # Recorded in docs/benchmarks.md. Changing the state numbering changes it.
-    assert hashlib.sha256(distances).hexdigest() == (
-        "5ea057297093be58ae3cbb36ef471415e30eb6b600356c2c0237f5174fb1e6c2"
-    )
+    assert hashlib.sha256(distances).hexdigest() == TABLE_SHA256
+
+
+def test_there_are_24_rotations_and_all_look_solved() -> None:
+    assert len(set(ROTATIONS)) == 24
+    assert all(is_solved_2x2(rotation) for rotation in ROTATIONS)
+
+
+def test_random_scrambles_solve_optimally(distances: bytearray) -> None:
+    rng = random.Random(6)
+    for _ in range(2000):
+        scramble = random_scramble(rng.randrange(31), rng)
+        start = apply(SOLVED, [MOVES[name] for name in scramble])
+        solution = solve(start, distances)
+        assert check_solution_2x2(start, solution, len(solution))
+        assert len(solution) <= min(len(scramble), 11)
+
+
+def test_solution_length_is_the_table_distance_however_held(distances: bytearray) -> None:
+    rng = random.Random(7)
+    hardest = [i for i, d in enumerate(distances) if d == 11]
+    for index in rng.sample(hardest, 50) + rng.sample(range(NUM_STATES), 200):
+        start = multiply(decode(index), rng.choice(ROTATIONS))
+        solution = solve(start, distances)
+        assert len(solution) == distances[index]
+        assert check_solution_2x2(start, solution, distances[index])
+
+
+def test_solved_in_any_orientation_needs_no_moves(distances: bytearray) -> None:
+    assert all(solve(rotation, distances) == [] for rotation in ROTATIONS)
+
+
+def test_solve_rejects_a_twisted_corner(distances: bytearray) -> None:
+    with pytest.raises(ValueError, match="twisted corner"):
+        solve(SOLVED._replace(co=(1, 0, 0, 0, 0, 0, 0, 0)), distances)
+
+
+@pytest.mark.parametrize("saved", [None, b"damaged"])
+def test_missing_or_damaged_table_is_rebuilt(
+    saved: bytes | None, distances: bytearray, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "tables" / "2x2.bin"
+    if saved is not None:
+        path.parent.mkdir()
+        path.write_bytes(saved)
+    monkeypatch.setattr(two_by_two, "TABLE_PATH", path)
+    monkeypatch.setattr(two_by_two, "build_distance_table", lambda: distances)
+    assert load_distance_table() == distances
+    assert path.read_bytes() == distances
