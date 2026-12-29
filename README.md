@@ -12,15 +12,16 @@ face turning as each edge is crossed, until it arrives at the solved node.
 
 ## Status
 
-Nothing is solved yet. Claims will appear here only once a scripted run backs
-them.
+The 2x2 is fully mapped: all 3,674,160 states, none more than 11 moves from
+solved ([results](docs/benchmarks.md)). There is no solver yet. Claims appear
+here only once a scripted run backs them.
 
 | # | Milestone | Status |
 |---|---|---|
 | 1 | Repo foundation | Done |
 | 2 | Cube model and moves | Done |
-| 3 | Scramble, notation, validation | In progress |
-| 4 | 2x2 BFS distance table | Not started |
+| 3 | Scramble, notation, validation | Done |
+| 4 | 2x2 BFS distance table | Done |
 | 5 | 2x2 optimal solver | Not started |
 | 6 | 3x3 blind search baseline | Not started |
 | 7 | Pattern-database spike | Not started |

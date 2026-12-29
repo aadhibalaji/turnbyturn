@@ -133,6 +133,41 @@ itself is checked by the geometric oracle in M2.
 
 ### Not here yet
 
-- Integer encoding of states for BFS tables: M4.
 - Measuring a scramble's true distance: M5 (2x2) and M8 (3x3).
 - Sticker (facelet) output for the visualizer: M10.
+
+## 2x2 distance table (M4)
+
+Code: `solver/src/turn_by_turn/search/two_by_two.py`. Tests:
+`solver/tests/test_two_by_two.py`. Results: `docs/benchmarks.md`.
+
+### Which states count
+
+A 2x2 is the corners of a 3x3, so it reuses the M2 move engine and ignores the
+edge fields. Rotating the whole cube does not make it more or less solved, so
+the DBL corner is held still and only U, R and F turn (9 moves). That leaves
+7! × 3⁶ = 3,674,160 states.
+
+`encode` raises `ValueError` for a state whose DBL corner has moved. Rotating
+such a state into the fixed frame is left to M5.
+
+### Numbering
+
+```text
+index = permutation rank * 729 + twist
+```
+
+`twist` reads six corner twists as a base-3 number. The seventh is implied,
+because twists sum to 0 mod 3. Solved is 0.
+
+A move changes the arrangement and the twists independently, so each move needs
+only a 5,040-entry and a 729-entry lookup. Both are generated from the M2 move
+engine, so there is no second set of moves to keep in step.
+
+### Why this is trusted
+
+- Every state is reached, and the deepest is 11 moves away.
+- The lookups agree with the move engine on 2,000 sampled states.
+- On 5,000 sampled states, using the move engine directly, neighbours differ by
+  at most 1 and every unsolved state has a neighbour exactly 1 closer.
+- The whole table matches a recorded checksum.
