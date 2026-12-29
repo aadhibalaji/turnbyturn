@@ -133,7 +133,7 @@ itself is checked by the geometric oracle in M2.
 
 ### Not here yet
 
-- Measuring a scramble's true distance: M5 (2x2) and M8 (3x3).
+- Measuring a 3x3 scramble's true distance: M8. (The 2x2 has it since M5.)
 - Sticker (facelet) output for the visualizer: M10.
 
 ## 2x2 distance table (M4)
@@ -148,8 +148,8 @@ edge fields. Rotating the whole cube does not make it more or less solved, so
 the DBL corner is held still and only U, R and F turn (9 moves). That leaves
 7! × 3⁶ = 3,674,160 states.
 
-`encode` raises `ValueError` for a state whose DBL corner has moved. Rotating
-such a state into the fixed frame is left to M5.
+`encode` raises `ValueError` for a state whose DBL corner has moved. The M5
+solver rotates such a state into the fixed frame first.
 
 ### Numbering
 
@@ -171,3 +171,39 @@ engine, so there is no second set of moves to keep in step.
 - On 5,000 sampled states, using the move engine directly, neighbours differ by
   at most 1 and every unsolved state has a neighbour exactly 1 closer.
 - The whole table matches a recorded checksum.
+
+## 2x2 optimal solver (M5)
+
+Code: `solve` in `solver/src/turn_by_turn/search/two_by_two.py`, and
+`solver/src/turn_by_turn/cli.py`. Tests: `solver/tests/test_two_by_two.py`,
+`solver/tests/test_scramble.py` and `solver/tests/test_cli.py`.
+
+### Walking downhill
+
+The table already holds every state's distance, so solving needs no search.
+From a state at distance d, take any move that leads to distance d - 1, and
+repeat until 0. That takes exactly d moves, which is the minimum.
+
+### Scrambles that move DBL
+
+The table only covers states with DBL at home, but D, L and B turns can move
+it. Exactly one of the 24 whole-cube rotations brings it back, so `solve`:
+
+1. rotates the cube into that position
+2. walks downhill using U, R and F
+3. renames each move to the face it is on the cube as originally held
+
+The rotations come from the move engine: on a 2x2, U and D' together rotate
+the whole cube, as do R L' and F B'.
+
+### What counts as solved
+
+Every face is one colour, however the cube is held (ADR 0002).
+`check_solution_2x2` tests this from sticker colours. It shares the move engine
+with the solver, but not the table or the rotations. The command replays every
+solution through it before printing.
+
+### The saved table
+
+`load_distance_table` checks the saved file against its recorded checksum and
+rebuilds it if it is missing or damaged.

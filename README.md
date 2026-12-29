@@ -13,8 +13,9 @@ face turning as each edge is crossed, until it arrives at the solved node.
 ## Status
 
 The 2x2 is fully mapped: all 3,674,160 states, none more than 11 moves from
-solved ([results](docs/benchmarks.md)). There is no solver yet. Claims appear
-here only once a scripted run backs them.
+solved ([results](docs/benchmarks.md)). The solver is optimal for every 2x2
+scramble. There is no 3x3 solver yet. Claims appear here only once a scripted
+run backs them.
 
 | # | Milestone | Status |
 |---|---|---|
@@ -22,7 +23,7 @@ here only once a scripted run backs them.
 | 2 | Cube model and moves | Done |
 | 3 | Scramble, notation, validation | Done |
 | 4 | 2x2 BFS distance table | Done |
-| 5 | 2x2 optimal solver | Not started |
+| 5 | 2x2 optimal solver | Done |
 | 6 | 3x3 blind search baseline | Not started |
 | 7 | Pattern-database spike | Not started |
 | 8 | IDA\* smart search | Not started |
@@ -47,6 +48,15 @@ here only once a scripted run backs them.
 ```sh
 cd solver && uv sync && uv run pytest
 cd web && npm ci && npm run dev
+```
+
+Solve a 2x2 scramble (the first run builds the distance table, which takes a
+few seconds):
+
+```sh
+cd solver && uv run python -m turn_by_turn.cli "R U2 F' L D B2 R' U"
+# solution: D' B D2 L' B' L D2 B'
+# moves: 8 (optimal, half turns count as one)
 ```
 
 ## How this is built
