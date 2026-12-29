@@ -65,6 +65,34 @@ def check_solution(start: CubieState, moves: Sequence[str], claimed_length: int)
     return apply(start, [MOVES[m] for m in moves]) == SOLVED
 
 
+# The faces each corner slot touches, clockwise from its U/D face. Slots and
+# cubies share these names, so they also list each corner cubie's colours.
+_CORNER_FACES = ("URF", "UFL", "ULB", "UBR", "DFR", "DLF", "DBL", "DRB")
+
+
+def is_solved_2x2(state: CubieState) -> bool:
+    """True if every face of the 2x2 is one colour, however the cube is held.
+
+    Only the corners are looked at. A cubie with twist t has its colours
+    shifted t places clockwise around the slot it sits in.
+    """
+    colours: dict[str, set[str]] = {face: set() for face in "URFDLB"}
+    for slot, cubie, twist in zip(_CORNER_FACES, state.cp, state.co, strict=True):
+        for place, face in enumerate(slot):
+            colours[face].add(_CORNER_FACES[cubie][(place - twist) % 3])
+    return all(len(seen) == 1 for seen in colours.values())
+
+
+def check_solution_2x2(start: CubieState, moves: Sequence[str], claimed_length: int) -> bool:
+    """Like ``check_solution``, for the corners alone and any final orientation.
+
+    It works from sticker colours, not from the solver's table or rotations.
+    """
+    if len(moves) != claimed_length or any(m not in MOVES for m in moves):
+        return False
+    return is_solved_2x2(apply(start, [MOVES[m] for m in moves]))
+
+
 # Opposite faces commute (U D == D U), so a scramble only ever lists the
 # earlier face of each pair first. That also rules out U D U, which is U2 D.
 _FIRST_OF_PAIR = {"U": True, "D": False, "R": True, "L": False, "F": True, "B": False}

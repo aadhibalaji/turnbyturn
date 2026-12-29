@@ -6,7 +6,13 @@ import pytest
 
 from turn_by_turn.cube import MOVES, SOLVED, CubieState, apply
 from turn_by_turn.notation import invert, parse
-from turn_by_turn.scramble import check_solution, random_scramble, validate
+from turn_by_turn.scramble import (
+    check_solution,
+    check_solution_2x2,
+    is_solved_2x2,
+    random_scramble,
+    validate,
+)
 
 
 def random_state(rng: random.Random) -> CubieState:
@@ -71,6 +77,27 @@ def test_check_solution_rejects_non_solution() -> None:
 def test_check_solution_on_solved_is_empty() -> None:
     assert check_solution(SOLVED, [], 0)
     assert not check_solution(SOLVED, ["U", "U'"], 0)
+
+
+# Turning opposite faces the same way in space rotates a whole 2x2.
+@pytest.mark.parametrize("text", ["", "U D'", "R L'", "F B'", "U D' R L'", "F2 B2 U' D"])
+def test_rotated_2x2_is_solved(text: str) -> None:
+    assert is_solved_2x2(apply(SOLVED, [MOVES[n] for n in parse(text)]))
+
+
+@pytest.mark.parametrize("text", [*MOVES, "U D", "R L", "R2 L2 U2", "R U R' U'"])
+def test_unsolved_2x2_is_not_solved(text: str) -> None:
+    assert not is_solved_2x2(apply(SOLVED, [MOVES[n] for n in parse(text)]))
+
+
+def test_check_solution_2x2() -> None:
+    start = MOVES["U"]
+    assert check_solution_2x2(start, ["U'"], 1)
+    assert check_solution_2x2(start, ["D'"], 1)  # solved, but held differently
+    assert not check_solution(start, ["D'"], 1)  # a 3x3 is not
+    assert not check_solution_2x2(start, ["U'"], 2)
+    assert not check_solution_2x2(start, ["U"], 1)
+    assert not check_solution_2x2(start, ["X"], 1)
 
 
 def test_same_seed_gives_same_scramble() -> None:
