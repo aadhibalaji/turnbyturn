@@ -1,0 +1,227 @@
+{
+  "seed": 2026,
+  "max_states": 10000000,
+  "machine": "Darwin arm64, Python 3.11.6",
+  "solved_runs": [
+    {
+      "depth": 1,
+      "scramble": "R",
+      "seen": 7,
+      "expanded": 1,
+      "seconds": 0.0
+    },
+    {
+      "depth": 1,
+      "scramble": "D2",
+      "seen": 12,
+      "expanded": 1,
+      "seconds": 0.0
+    },
+    {
+      "depth": 1,
+      "scramble": "B2",
+      "seen": 18,
+      "expanded": 1,
+      "seconds": 0.0001
+    },
+    {
+      "depth": 1,
+      "scramble": "B2",
+      "seen": 18,
+      "expanded": 1,
+      "seconds": 0.0001
+    },
+    {
+      "depth": 1,
+      "scramble": "R",
+      "seen": 7,
+      "expanded": 1,
+      "seconds": 0.0
+    },
+    {
+      "depth": 2,
+      "scramble": "F2 B'",
+      "seen": 137,
+      "expanded": 9,
+      "seconds": 0.0006
+    },
+    {
+      "depth": 2,
+      "scramble": "L2 B'",
+      "seen": 237,
+      "expanded": 17,
+      "seconds": 0.0011
+    },
+    {
+      "depth": 2,
+      "scramble": "B L'",
+      "seen": 202,
+      "expanded": 14,
+      "seconds": 0.0012
+    },
+    {
+      "depth": 2,
+      "scramble": "F2 U",
+      "seen": 54,
+      "expanded": 4,
+      "seconds": 0.0002
+    },
+    {
+      "depth": 2,
+      "scramble": "U' R",
+      "seen": 95,
+      "expanded": 7,
+      "seconds": 0.0004
+    },
+    {
+      "depth": 3,
+      "scramble": "D R L'",
+      "seen": 1387,
+      "expanded": 104,
+      "seconds": 0.0069
+    },
+    {
+      "depth": 3,
+      "scramble": "U B D2",
+      "seen": 2359,
+      "expanded": 178,
+      "seconds": 0.0119
+    },
+    {
+      "depth": 3,
+      "scramble": "F L F'",
+      "seen": 1606,
+      "expanded": 121,
+      "seconds": 0.008
+    },
+    {
+      "depth": 3,
+      "scramble": "D' L B2",
+      "seen": 3335,
+      "expanded": 250,
+      "seconds": 0.0166
+    },
+    {
+      "depth": 3,
+      "scramble": "U' D2 B'",
+      "seen": 3024,
+      "expanded": 227,
+      "seconds": 0.0151
+    },
+    {
+      "depth": 4,
+      "scramble": "B' D L' D",
+      "seen": 32941,
+      "expanded": 2467,
+      "seconds": 0.1715
+    },
+    {
+      "depth": 4,
+      "scramble": "U D' L' U'",
+      "seen": 5213,
+      "expanded": 391,
+      "seconds": 0.0259
+    },
+    {
+      "depth": 4,
+      "scramble": "L B' R L2",
+      "seen": 18705,
+      "expanded": 1400,
+      "seconds": 0.0953
+    },
+    {
+      "depth": 4,
+      "scramble": "B2 L B2 L2",
+      "seen": 37942,
+      "expanded": 2842,
+      "seconds": 0.1972
+    },
+    {
+      "depth": 4,
+      "scramble": "B U F2 R2",
+      "seen": 14923,
+      "expanded": 1117,
+      "seconds": 0.0748
+    },
+    {
+      "depth": 5,
+      "scramble": "U2 B2 R L2 B",
+      "seen": 608089,
+      "expanded": 45720,
+      "seconds": 3.582
+    },
+    {
+      "depth": 5,
+      "scramble": "R2 B R L' B",
+      "seen": 607942,
+      "expanded": 45709,
+      "seconds": 3.5336
+    },
+    {
+      "depth": 5,
+      "scramble": "B' L D B' L",
+      "seen": 530966,
+      "expanded": 39902,
+      "seconds": 3.0188
+    },
+    {
+      "depth": 5,
+      "scramble": "L2 F D F' U",
+      "seen": 126850,
+      "expanded": 9508,
+      "seconds": 0.6759
+    },
+    {
+      "depth": 5,
+      "scramble": "U2 R2 L' B2 D'",
+      "seen": 389257,
+      "expanded": 29219,
+      "seconds": 2.1836
+    }
+  ],
+  "deep_run": {
+    "scramble": "F B L' B2 L2 B' U2 D L' B2 L' B U' F' B D' R F L2 U L' B' U' F R U2 B' D' R2 U",
+    "gave_up": true,
+    "seen": 10000000,
+    "expanded": 754403,
+    "seconds": 61.9,
+    "peak_resident_bytes": 4035346432,
+    "layers": [
+      {
+        "depth": 0,
+        "states": 1,
+        "seconds": 0.0
+      },
+      {
+        "depth": 1,
+        "states": 18,
+        "seconds": 0.0
+      },
+      {
+        "depth": 2,
+        "states": 243,
+        "seconds": 0.001
+      },
+      {
+        "depth": 3,
+        "states": 3240,
+        "seconds": 0.019
+      },
+      {
+        "depth": 4,
+        "states": 43239,
+        "seconds": 0.244
+      },
+      {
+        "depth": 5,
+        "states": 574908,
+        "seconds": 3.533
+      },
+      {
+        "depth": 6,
+        "states": 7618438,
+        "seconds": 50.056
+      }
+    ]
+  }
+}

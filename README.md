@@ -14,8 +14,11 @@ face turning as each edge is crossed, until it arrives at the solved node.
 
 The 2x2 is fully mapped: all 3,674,160 states, none more than 11 moves from
 solved ([results](docs/benchmarks.md)). The solver is optimal for every 2x2
-scramble. There is no 3x3 solver yet. Claims appear here only once a scripted
-run backs them.
+scramble.
+
+On the 3x3, blind search drowns: each extra move makes it about 13 times bigger,
+and it gave up at 10 million states having finished only 6 moves out. The smart
+search is not built yet. Claims appear here only once a scripted run backs them.
 
 | # | Milestone | Status |
 |---|---|---|
@@ -24,7 +27,7 @@ run backs them.
 | 3 | Scramble, notation, validation | Done |
 | 4 | 2x2 BFS distance table | Done |
 | 5 | 2x2 optimal solver | Done |
-| 6 | 3x3 blind search baseline | Not started |
+| 6 | 3x3 blind search baseline | Done |
 | 7 | Pattern-database spike | Not started |
 | 8 | IDA\* smart search | Not started |
 | 9 | Benchmarks and chart | Not started |
