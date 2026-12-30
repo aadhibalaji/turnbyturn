@@ -207,3 +207,23 @@ solution through it before printing.
 
 `load_distance_table` checks the saved file against its recorded checksum and
 rebuilds it if it is missing or damaged.
+
+## 3x3 blind search (M6)
+
+Code: `solver/src/turn_by_turn/search/blind.py` and
+`solver/src/turn_by_turn/benchmarks.py`. Tests: `solver/tests/test_blind.py` and
+`solver/tests/test_benchmarks.py`. Results: `docs/benchmarks.md`.
+
+The 2x2 can be mapped in full; the 3x3, with 43 quintillion states, cannot. So
+`solve_blind` searches afresh for each scramble, outward from the scrambled
+state until it reaches solved. The answer is a shortest solution, but every
+state seen must be remembered to avoid repeating it, so memory runs out first.
+
+- **State limit.** The search returns `solution=None` at `max_states` instead of
+  exhausting memory. Giving up is never reported as an answer.
+- **Counters.** `seen` is states held in memory. `expanded` is states whose
+  moves were tried.
+- **No separate Dijkstra.** Every move costs 1, so Dijkstra would visit the same
+  layers in the same order, with a priority queue as extra work.
+- **No pruning or heuristic.** This is the baseline that M8 is compared with. It
+  uses the same move engine, so the comparison is about the search.
