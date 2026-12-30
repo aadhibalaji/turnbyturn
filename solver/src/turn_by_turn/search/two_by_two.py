@@ -33,6 +33,7 @@ NUM_TWISTS = 3**6
 NUM_STATES = NUM_PERMS * NUM_TWISTS
 
 TABLE_PATH = Path(__file__).resolve().parents[4] / "data" / "tables" / "2x2.bin"
+TABLE_SHA256 = "5ea057297093be58ae3cbb36ef471415e30eb6b600356c2c0237f5174fb1e6c2"
 _UNSEEN = 255
 
 
@@ -110,6 +111,88 @@ def build_distance_table() -> bytearray:
                     next_frontier.append(neighbour)
         frontier = next_frontier
     return distances
+
+
+def load_distance_table() -> bytes:
+    """Return the saved table, building and saving it if missing or damaged.
+
+    The checksum matters: a damaged table could give a longer solution and
+    still call it optimal.
+    """
+    if TABLE_PATH.exists():
+        saved = TABLE_PATH.read_bytes()
+        if hashlib.sha256(saved).hexdigest() == TABLE_SHA256:
+            return saved
+    distances = bytes(build_distance_table())
+    TABLE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    TABLE_PATH.write_bytes(distances)
+    return distances
+
+
+def _corners(state: CubieState) -> CubieState:
+    """``state`` with its edges reset, so states compare by corners alone."""
+    return SOLVED._replace(cp=state.cp, co=state.co)
+
+
+_CORNER_MOVES = {name: _corners(move) for name, move in MOVES.items()}
+
+
+def _whole_cube_rotations() -> tuple[CubieState, ...]:
+    """Return the 24 ways to hold a 2x2, as corner states.
+
+    Turning U and D' together turns both layers the same way, which rotates
+    the whole 2x2. Likewise R L' and F B'. Combining them gives all 24.
+    """
+    turns = [
+        multiply(_CORNER_MOVES[a], _CORNER_MOVES[b])
+        for a, b in (("U", "D'"), ("R", "L'"), ("F", "B'"))
+    ]
+    found = [SOLVED]
+    for rotation in found:  # grows while we walk it
+        for turn in turns:
+            combined = multiply(rotation, turn)
+            if combined not in found:
+                found.append(combined)
+    return tuple(found)
+
+
+ROTATIONS = _whole_cube_rotations()
+
+
+def solve(state: CubieState, distances: bytes | bytearray) -> list[str]:
+    """Return a shortest solution for the 2x2 made of ``state``'s corners.
+
+    ``distances`` is the complete table. The cube is first rotated so DBL is
+    home, which is the frame the table uses. From there some move always
+    leads to a state exactly 1 closer, so walking downhill reaches solved in
+    exactly the table's distance.
+
+    The walk uses U, R and F of the rotated cube. Each is reported as the face
+    it is on the cube as originally held, so no rotation is needed to follow it.
+    """
+    if sum(state.co) % 3:
+        raise ValueError("corner twists do not sum to a multiple of 3 (a twisted corner)")
+    corners = _corners(state)
+    rotation = next(
+        r
+        for r in ROTATIONS
+        if (held := multiply(corners, r)).cp[_DBL] == _DBL and held.co[_DBL] == 0
+    )
+    # "Turn, then rotate" equals "rotate, then turn the renamed face".
+    original_name = {multiply(move, rotation): name for name, move in _CORNER_MOVES.items()}
+
+    current = multiply(corners, rotation)
+    solution = []
+    for closer in reversed(range(distances[encode(current)])):
+        for name in MOVE_NAMES:
+            neighbour = multiply(current, _CORNER_MOVES[name])
+            if distances[encode(neighbour)] == closer:
+                break
+        else:
+            raise ValueError("distance table is damaged: no move leads closer to solved")
+        current = neighbour
+        solution.append(original_name[multiply(rotation, _CORNER_MOVES[name])])
+    return solution
 
 
 def main() -> None:
