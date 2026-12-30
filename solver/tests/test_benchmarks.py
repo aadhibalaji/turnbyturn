@@ -1,0 +1,24 @@
+"""The benchmark script, at a size small enough for CI."""
+
+from typing import Any
+
+from turn_by_turn.benchmarks import benchmark_blind
+
+
+def without_measurements(results: dict[str, Any]) -> list[Any]:
+    """Everything except time and memory, which vary between runs."""
+    deep = results["deep_run"]
+    return [
+        [(r["depth"], r["scramble"], r["seen"], r["expanded"]) for r in results["solved_runs"]],
+        (deep["scramble"], deep["gave_up"], deep["seen"], deep["expanded"]),
+        [layer["states"] for layer in deep["layers"]],
+    ]
+
+
+def test_same_seed_gives_same_counts() -> None:
+    first = benchmark_blind(max_states=5000, max_depth=2, per_depth=3)
+    second = benchmark_blind(max_states=5000, max_depth=2, per_depth=3)
+    assert without_measurements(first) == without_measurements(second)
+    assert [run["depth"] for run in first["solved_runs"]] == [1, 1, 1, 2, 2, 2]
+    assert first["deep_run"]["gave_up"]
+    assert first["deep_run"]["seen"] == 5000
