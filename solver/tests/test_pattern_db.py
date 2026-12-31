@@ -8,14 +8,25 @@ import pytest
 
 from turn_by_turn.cube import MOVES, SOLVED, CubieState, apply, multiply
 from turn_by_turn.scramble import random_scramble
-from turn_by_turn.search.pattern_db import Ints, Table, build_corner_table, corner_index
+from turn_by_turn.search.pattern_db import (
+    EDGE_SETS,
+    Ints,
+    Table,
+    build_corner_table,
+    build_edge_table,
+    corner_index,
+    edge_index,
+)
 
 Index = Callable[[Sequence[CubieState]], Ints]
 
 
-@pytest.fixture(scope="module", params=["corners"])
+@pytest.fixture(scope="module", params=["corners", "first edges", "last edges"])
 def database(request: pytest.FixtureRequest) -> tuple[Table, Index]:
-    return build_corner_table(), corner_index
+    if request.param == "corners":
+        return build_corner_table(), corner_index
+    tracked = EDGE_SETS[request.param == "last edges"]
+    return build_edge_table(tracked), lambda states: edge_index(states, tracked)
 
 
 def test_every_entry_is_filled(database: tuple[Table, Index]) -> None:

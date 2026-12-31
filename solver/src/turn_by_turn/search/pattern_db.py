@@ -88,3 +88,43 @@ def build_corner_table() -> Table:
             yield perm_to[rank] + twist_to[twist]
 
     return _fill(CORNER_STATES, 0, neighbours)
+
+
+# The 12 edges split into two halves, each small enough to map.
+EDGE_SETS = ((0, 1, 2, 3, 4, 5), (6, 7, 8, 9, 10, 11))
+_FLIPS = 2**6
+_FLIP_PLACES = 2 ** np.arange(6)
+EDGE_STATES = 665_280 * _FLIPS  # 12 * 11 * 10 * 9 * 8 * 7 ways to place 6 edges
+
+
+def edge_index(states: Sequence[CubieState], tracked: tuple[int, ...]) -> Ints:
+    """Number where the ``tracked`` edges are, and their flips, in each state."""
+    ep = np.array([state.ep for state in states], dtype=np.int64)
+    eo = np.array([state.eo for state in states], dtype=np.int64)
+    slots = np.argsort(ep, axis=1)[:, list(tracked)]
+    flips = np.take_along_axis(eo, slots, axis=1)
+    return _rank(slots, 12) * _FLIPS + flips @ _FLIP_PLACES
+
+
+def build_edge_table(tracked: tuple[int, ...]) -> Table:
+    """Return the exact distance of every placement of 6 ``tracked`` edges.
+
+    Whether a move flips an edge depends on the slot it is in, so the flips a
+    move causes are looked up by placement and then toggled.
+    """
+    placements = np.array(list(permutations(range(12), 6)), dtype=np.int64)
+    lookups = []
+    for move in MOVES.values():
+        # move.ep says where each slot pulls from; inverted, where each goes.
+        goes_to = np.argsort(np.array(move.ep))
+        flipped = np.array(move.eo)[goes_to]
+        place_to = _rank(goes_to[placements], 12) * _FLIPS
+        lookups.append((place_to, flipped[placements] @ _FLIP_PLACES))
+
+    def neighbours(indices: Ints) -> Iterator[Ints]:
+        rank, flips = np.divmod(indices, _FLIPS)
+        for place_to, toggles in lookups:
+            yield place_to[rank] + (flips ^ toggles[rank])
+
+    start = int(_rank(np.array([tracked], dtype=np.int64), 12)[0]) * _FLIPS
+    return _fill(EDGE_STATES, start, neighbours)
