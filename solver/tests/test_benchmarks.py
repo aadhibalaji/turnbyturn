@@ -2,7 +2,9 @@
 
 from typing import Any
 
-from turn_by_turn.benchmarks import benchmark_blind
+import numpy as np
+
+from turn_by_turn.benchmarks import benchmark_blind, lower_bound_stats
 
 
 def without_measurements(results: dict[str, Any]) -> list[Any]:
@@ -22,3 +24,8 @@ def test_same_seed_gives_same_counts() -> None:
     assert [run["depth"] for run in first["solved_runs"]] == [1, 1, 1, 2, 2, 2]
     assert first["deep_run"]["gave_up"]
     assert first["deep_run"]["seen"] == 5000
+
+
+def test_lower_bound_stats() -> None:
+    stats = lower_bound_stats(np.array([8, 9, 9, 10], dtype=np.uint8))
+    assert stats == {"mean": 9.0, "cubes_by_bound": {"8": 1, "9": 2, "10": 1}}

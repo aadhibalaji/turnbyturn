@@ -91,3 +91,33 @@ last layer solved turns up.
   would hold about 100 million states. That is a projection, not a measurement.
 - A faster implementation would reach another layer or two. It would not change
   the growth, and some 3x3 states are 20 moves from solved.
+
+## Pattern database candidates (M7)
+
+```sh
+cd solver && uv run python -m turn_by_turn.benchmarks patterns
+```
+
+Single run on an Apple M3 with 16 GB of memory, Python 3.11.6, seed 2026, HTM.
+Raw results and full checksums: `data/benchmarks/pattern_databases.json`. Peak
+resident memory was 2.0 GB with all three tables loaded.
+
+| Table | Bytes | Build time | Deepest entry | SHA-256 |
+|---|---:|---:|---:|---|
+| corners | 88,179,840 | 5.3 s | 11 | `a8f48d1e8dcc87e9…` |
+| first edges | 42,577,920 | 3.8 s | 10 | `ccddd101d94b8564…` |
+| last edges | 42,577,920 | 3.5 s | 10 | `6dce8d1a6ab26379…` |
+
+Each entry is one byte. The tables are rebuilt by the script and not committed.
+
+Tables combine by taking the largest lower bound. On the same 20,000 cubes, each
+scrambled with 30 random moves:
+
+| Option | Tables | Size | Average lower bound | Cubes with a bound of 6 or less |
+|---|---|---:|---:|---:|
+| A | corners | 88 MB | 8.76 | 1.69% |
+| B | corners + first edges | 131 MB | 8.85 | 0.11% |
+| C | corners + first edges + last edges | 173 MB | 8.88 | 0.00% |
+
+The averages are close. The edge tables mostly help by removing the low bounds,
+which are the cubes a search would fail to prune.

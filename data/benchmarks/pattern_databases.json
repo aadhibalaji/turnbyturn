@@ -1,0 +1,78 @@
+{
+  "seed": 2026,
+  "cubes": 20000,
+  "machine": "Darwin arm64, Python 3.11.6",
+  "peak_resident_bytes": 2004287488,
+  "tables": {
+    "corners": {
+      "bytes": 88179840,
+      "build_seconds": 5.3,
+      "deepest": 11,
+      "sha256": "a8f48d1e8dcc87e9d235da7753d5d3f9d8254191f77d32c3097533a7b5ed53ce"
+    },
+    "first edges": {
+      "bytes": 42577920,
+      "build_seconds": 3.8,
+      "deepest": 10,
+      "sha256": "ccddd101d94b8564294affe3de41dc2aa88870209adbd291e1c6818a608dbe44"
+    },
+    "last edges": {
+      "bytes": 42577920,
+      "build_seconds": 3.5,
+      "deepest": 10,
+      "sha256": "6dce8d1a6ab26379f27bcd45c10bfecc8be855b7b55f62b14cce8d0d41b5a4e2"
+    }
+  },
+  "options": {
+    "A": {
+      "tables": [
+        "corners"
+      ],
+      "bytes": 88179840,
+      "mean": 8.757,
+      "cubes_by_bound": {
+        "3": 2,
+        "4": 3,
+        "5": 42,
+        "6": 290,
+        "7": 1297,
+        "8": 4643,
+        "9": 10306,
+        "10": 3401,
+        "11": 16
+      }
+    },
+    "B": {
+      "tables": [
+        "corners",
+        "first edges"
+      ],
+      "bytes": 130757760,
+      "mean": 8.845,
+      "cubes_by_bound": {
+        "6": 23,
+        "7": 625,
+        "8": 5206,
+        "9": 10729,
+        "10": 3401,
+        "11": 16
+      }
+    },
+    "C": {
+      "tables": [
+        "corners",
+        "first edges",
+        "last edges"
+      ],
+      "bytes": 173335680,
+      "mean": 8.884,
+      "cubes_by_bound": {
+        "7": 255,
+        "8": 5239,
+        "9": 11089,
+        "10": 3401,
+        "11": 16
+      }
+    }
+  }
+}
