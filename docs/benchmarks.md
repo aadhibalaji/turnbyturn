@@ -100,13 +100,13 @@ cd solver && uv run python -m turn_by_turn.benchmarks patterns
 
 Single run on an Apple M3 with 16 GB of memory, Python 3.11.6, seed 2026, HTM.
 Raw results and full checksums: `data/benchmarks/pattern_databases.json`. Peak
-resident memory was 2.0 GB with all three tables loaded.
+resident memory was 1.7 GB.
 
 | Table | Bytes | Build time | Deepest entry | SHA-256 |
 |---|---:|---:|---:|---|
-| corners | 88,179,840 | 5.3 s | 11 | `a8f48d1e8dcc87e9…` |
-| first edges | 42,577,920 | 3.8 s | 10 | `ccddd101d94b8564…` |
-| last edges | 42,577,920 | 3.5 s | 10 | `6dce8d1a6ab26379…` |
+| corners | 88,179,840 | 5.6 s | 11 | `a8f48d1e8dcc87e9…` |
+| first edges | 42,577,920 | 3.7 s | 10 | `ccddd101d94b8564…` |
+| last edges | 42,577,920 | 3.6 s | 10 | `6dce8d1a6ab26379…` |
 
 Each entry is one byte. The tables are rebuilt by the script and not committed.
 
@@ -121,3 +121,17 @@ scrambled with 30 random moves:
 
 The averages are close. The edge tables mostly help by removing the low bounds,
 which are the cubes a search would fail to prune.
+
+### States a search would visit
+
+This counts the move sequences left after pruning, in a search for solutions of
+up to 10 moves, averaged over 20 of the same cubes:
+
+| Option | States visited |
+|---|---:|
+| A | 25,555 |
+| B | 240 |
+| C | 129 |
+
+This is a count, not a speed. C looks up three tables per state where A looks up
+one, and the time that takes is not measured here. Option C was chosen (ADR 0003).
