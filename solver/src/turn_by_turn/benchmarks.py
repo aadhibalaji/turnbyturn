@@ -20,9 +20,9 @@ from typing import Any
 
 import numpy as np
 
-from turn_by_turn.cube import MOVES, SOLVED, CubieState, apply
+from turn_by_turn.cube import MOVES, SOLVED, CubieState, apply, multiply
 from turn_by_turn.notation import format_moves
-from turn_by_turn.scramble import check_solution, random_scramble
+from turn_by_turn.scramble import check_solution, is_redundant_after, random_scramble
 from turn_by_turn.search.blind import solve_blind
 from turn_by_turn.search.pattern_db import (
     EDGE_SETS,
@@ -37,6 +37,8 @@ from turn_by_turn.search.pattern_db import (
 RESULTS_DIR = Path(__file__).resolve().parents[3] / "data" / "benchmarks"
 SEED = 2026
 MAX_STATES = 10_000_000
+
+Index = Callable[[Sequence[CubieState]], Ints]
 
 
 def _scrambled(names: list[str]) -> CubieState:
@@ -114,7 +116,36 @@ def lower_bound_stats(bounds: Table) -> dict[str, Any]:
     }
 
 
-def benchmark_patterns(cubes: int = 20_000) -> dict[str, Any]:
+def count_visited(start: CubieState, limit: int, tables: list[tuple[Table, Index]]) -> list[int]:
+    """Count the move sequences that survive pruning in a ``limit``-move search.
+
+    Entry k is the count when using the first k + 1 tables. A sequence is cut
+    when moves made plus the lower bound exceeds ``limit``. More tables only
+    ever cut more, so one pass with the first table covers every entry.
+    """
+    frontier = [(start, "")]
+    alive = np.ones((len(tables), 1), dtype=bool)
+    visited = np.ones(len(tables), dtype=np.int64)  # the start itself
+    for made in range(1, limit + 1):
+        children, parents = [], []
+        for parent, (state, last) in enumerate(frontier):
+            for name, move in MOVES.items():
+                if not (last and is_redundant_after(last, name)):
+                    children.append((multiply(state, move), name))
+                    parents.append(parent)
+        if not children:
+            break
+        states = [state for state, _ in children]
+        bounds = np.maximum.accumulate([table[index(states)] for table, index in tables])
+        alive = alive[:, parents] & (bounds <= limit - made)
+        visited += alive.sum(axis=1)
+        kept = np.flatnonzero(alive[0])
+        alive = alive[:, kept]
+        frontier = [children[i] for i in kept]
+    return [int(n) for n in visited]
+
+
+def benchmark_patterns(cubes: int = 20_000, searched: int = 20, limit: int = 10) -> dict[str, Any]:
     """Build each candidate table, then compare combinations on the same cubes.
 
     Several tables combine by taking the largest bound, because each one is a
@@ -124,12 +155,12 @@ def benchmark_patterns(cubes: int = 20_000) -> dict[str, Any]:
     sample = [_scrambled(random_scramble(30, rng)) for _ in range(cubes)]
 
     first, last = EDGE_SETS
-    builders: dict[str, tuple[Callable[[], Table], Callable[[Sequence[CubieState]], Ints]]] = {
+    builders: dict[str, tuple[Callable[[], Table], Index]] = {
         "corners": (build_corner_table, corner_index),
         "first edges": (lambda: build_edge_table(first), lambda s: edge_index(s, first)),
         "last edges": (lambda: build_edge_table(last), lambda s: edge_index(s, last)),
     }
-    tables, bounds = {}, {}
+    tables, bounds, heuristics = {}, {}, []
     for name, (build, index) in builders.items():
         began = time.perf_counter()
         table = build()
@@ -141,6 +172,10 @@ def benchmark_patterns(cubes: int = 20_000) -> dict[str, Any]:
             "sha256": hashlib.sha256(table.tobytes()).hexdigest(),
         }
         bounds[name] = table[index(sample)]
+        heuristics.append((table, index))
+
+    visited = [count_visited(cube, limit, heuristics) for cube in sample[:searched]]
+    mean_visited = [round(float(mean)) for mean in np.mean(visited, axis=0)]
 
     options = {
         "A": ["corners"],
@@ -150,6 +185,7 @@ def benchmark_patterns(cubes: int = 20_000) -> dict[str, Any]:
     return {
         "seed": SEED,
         "cubes": cubes,
+        "search": {"cubes": searched, "move_limit": limit},
         "machine": f"{platform.system()} {platform.machine()}, Python {platform.python_version()}",
         "peak_resident_bytes": _peak_resident_bytes(),
         "tables": tables,
@@ -158,6 +194,7 @@ def benchmark_patterns(cubes: int = 20_000) -> dict[str, Any]:
                 "tables": names,
                 "bytes": sum(tables[name]["bytes"] for name in names),
                 **lower_bound_stats(np.maximum.reduce([bounds[name] for name in names])),
+                "mean_visited": mean_visited[len(names) - 1],
             }
             for option, names in options.items()
         },

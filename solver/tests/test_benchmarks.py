@@ -1,10 +1,13 @@
 """The benchmark script, at a size small enough for CI."""
 
+from collections.abc import Sequence
 from typing import Any
 
 import numpy as np
 
-from turn_by_turn.benchmarks import benchmark_blind, lower_bound_stats
+from turn_by_turn.benchmarks import benchmark_blind, count_visited, lower_bound_stats
+from turn_by_turn.cube import SOLVED, CubieState
+from turn_by_turn.search.pattern_db import Ints
 
 
 def without_measurements(results: dict[str, Any]) -> list[Any]:
@@ -29,3 +32,14 @@ def test_same_seed_gives_same_counts() -> None:
 def test_lower_bound_stats() -> None:
     stats = lower_bound_stats(np.array([8, 9, 9, 10], dtype=np.uint8))
     assert stats == {"mean": 9.0, "cubes_by_bound": {"8": 1, "9": 2, "10": 1}}
+
+
+def test_count_visited() -> None:
+    def no_help(states: Sequence[CubieState]) -> Ints:
+        return np.zeros(len(states), dtype=np.int64)
+
+    useless, hopeless = np.array([0], dtype=np.uint8), np.array([20], dtype=np.uint8)
+    # With nothing pruned: 1 start + 18 single moves + 243 non-redundant pairs.
+    assert count_visited(SOLVED, 2, [(useless, no_help)]) == [262]
+    # Adding a table that rules everything out leaves only the start.
+    assert count_visited(SOLVED, 2, [(useless, no_help), (hopeless, no_help)]) == [262, 1]
