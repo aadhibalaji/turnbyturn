@@ -4,25 +4,9 @@ import random
 
 import pytest
 
-from turn_by_turn.cube import MOVES, SOLVED, CubieState, apply, multiply
+from turn_by_turn.cube import MOVES, SOLVED, CubieState, apply
 from turn_by_turn.scramble import check_solution, random_scramble
 from turn_by_turn.search.blind import solve_blind
-
-
-@pytest.fixture(scope="module")
-def true_distances() -> dict[CubieState, int]:
-    """Distances up to 4, found separately by searching outward from solved."""
-    distances = {SOLVED: 0}
-    queue = [SOLVED]
-    for state in queue:  # grows while we walk it
-        if distances[state] == 4:
-            break
-        for move in MOVES.values():
-            neighbour = multiply(state, move)
-            if neighbour not in distances:
-                distances[neighbour] = distances[state] + 1
-                queue.append(neighbour)
-    return distances
 
 
 def test_solutions_are_shortest_and_replay(true_distances: dict[CubieState, int]) -> None:

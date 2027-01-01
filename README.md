@@ -17,8 +17,10 @@ solved ([results](docs/benchmarks.md)). The solver is optimal for every 2x2
 scramble.
 
 On the 3x3, blind search drowns: each extra move makes it about 13 times bigger,
-and it gave up at 10 million states having finished only 6 moves out. The smart
-search is not built yet. Claims appear here only once a scripted run backs them.
+and it gave up at 10 million states having finished only 6 moves out. The
+lookup tables that will guide the smart search are built and measured
+([decision](docs/decisions/0003-pattern-databases.md)), but the search itself is
+not. Claims appear here only once a scripted run backs them.
 
 | # | Milestone | Status |
 |---|---|---|
@@ -28,7 +30,7 @@ search is not built yet. Claims appear here only once a scripted run backs them.
 | 4 | 2x2 BFS distance table | Done |
 | 5 | 2x2 optimal solver | Done |
 | 6 | 3x3 blind search baseline | Done |
-| 7 | Pattern-database spike | Not started |
+| 7 | Pattern-database spike | Done |
 | 8 | IDA\* smart search | Not started |
 | 9 | Benchmarks and chart | Not started |
 | 10 | Trace contract and graph scene | Not started |

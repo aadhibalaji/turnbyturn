@@ -99,6 +99,16 @@ _FIRST_OF_PAIR = {"U": True, "D": False, "R": True, "L": False, "F": True, "B": 
 _AXIS = {"U": "UD", "D": "UD", "R": "RL", "L": "RL", "F": "FB", "B": "FB"}
 
 
+def is_redundant_after(previous: str, name: str) -> bool:
+    """True if doing ``name`` right after ``previous`` can be skipped.
+
+    Either both turn the same face, so one move would do, or they turn
+    opposite faces in the order that is not used.
+    """
+    before, face = previous[0], name[0]
+    return face == before or (_AXIS[face] == _AXIS[before] and _FIRST_OF_PAIR[face])
+
+
 def random_scramble(length: int, rng: random.Random) -> list[str]:
     """Return ``length`` random move names with no redundant neighbours.
 
@@ -112,9 +122,7 @@ def random_scramble(length: int, rng: random.Random) -> list[str]:
     names: list[str] = []
     while len(names) < length:
         name = rng.choice(list(MOVES))
-        if names:
-            prev, face = names[-1][0], name[0]
-            if face == prev or (_AXIS[face] == _AXIS[prev] and _FIRST_OF_PAIR[face]):
-                continue
+        if names and is_redundant_after(names[-1], name):
+            continue
         names.append(name)
     return names

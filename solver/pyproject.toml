@@ -3,7 +3,9 @@ name = "turn-by-turn"
 version = "0.0.0"
 description = "Shortest-path solver for the 2x2 and 3x3 Rubik's cube, built as a graph search."
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "numpy>=2.4.6",
+]
 
 [dependency-groups]
 dev = ["pytest", "ruff", "mypy"]

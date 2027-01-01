@@ -227,3 +227,38 @@ state seen must be remembered to avoid repeating it, so memory runs out first.
   layers in the same order, with a priority queue as extra work.
 - **No pruning or heuristic.** This is the baseline that M8 is compared with. It
   uses the same move engine, so the comparison is about the search.
+
+## Pattern databases (M7)
+
+Code: `solver/src/turn_by_turn/search/pattern_db.py`. Tests:
+`solver/tests/test_pattern_db.py`. Results: `docs/benchmarks.md`. Decision:
+ADR 0003.
+
+Ignoring some cubies turns the 3x3 into a puzzle small enough to map in full.
+Solving the whole cube also solves that smaller puzzle, so the smaller puzzle's
+exact distance is a lower bound on the full distance.
+
+| Table | Tracks | States |
+|---|---|---:|
+| corners | all 8 corners | 8! × 3⁷ = 88,179,840 |
+| first edges | UR UF UL UB DR DF | 12!/6! × 2⁶ = 42,577,920 |
+| last edges | DL DB FR FL BL BR | 12!/6! × 2⁶ = 42,577,920 |
+
+Each table is a lower bound by itself, so the largest of the three is too. They
+are not added together: one move can advance several of them, so a sum could
+overestimate.
+
+Each table is filled by breadth-first search from solved, one byte per state.
+The table doubles as the frontier: layer d is every entry equal to d.
+
+### Why this is trusted
+
+- Every entry is filled.
+- On 3,000 sampled states per table, using the move engine directly, neighbours
+  differ by at most 1 and some move always gets exactly 1 closer.
+- The bound never exceeds the true distance on any state up to 4 moves from
+  solved.
+
+### Not here yet
+
+- Saving the tables to disk, and looking up one state quickly: M8.
